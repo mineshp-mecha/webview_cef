@@ -233,6 +233,19 @@ class WebViewController extends ValueNotifier<bool> {
     return _pluginChannel.invokeMethod('reload', _browserId);
   }
 
+  /// Shows this tab's pages as on a desktop computer ("desktop site"), or,
+  /// with false, as on a phone (the default), then loads the page again.
+  ///
+  /// It sends desktop Chrome's user agent instead of the default mobile one
+  /// and lasts across navigations in this tab.
+  Future<void> setDesktopMode(bool desktop) async {
+    if (_isDisposed) {
+      return;
+    }
+    assert(value);
+    return _pluginChannel.invokeMethod('setDesktopMode', [_browserId, desktop]);
+  }
+
   Future<void> wasHidden(bool hidden) async {
     if (_isDisposed) {
       return;

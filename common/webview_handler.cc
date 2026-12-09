@@ -3,6 +3,7 @@
 // can be found in the LICENSE file.
 
 #include "webview_handler.h"
+#include "webview_user_agent.h"
 
 #include <atomic>
 
@@ -856,6 +857,37 @@ void WebviewHandler::reload(int browserId) {
     auto it = browser_map_.find(browserId);
     if (it != browser_map_.end()) {
         it->second.browser->GetMainFrame()->GetBrowser()->Reload();
+    }
+}
+
+void WebviewHandler::setDesktopMode(int browserId, bool desktop)
+{
+    if (!CefCurrentlyOn(TID_UI)) {
+        CefPostTask(TID_UI, base::BindOnce(&WebviewHandler::setDesktopMode, this, browserId, desktop));
+        return;
+    }
+    auto it = browser_map_.find(browserId);
+    if (it == browser_map_.end() || !it->second.browser.get()) {
+        return;
+    }
+    CefRefPtr<CefBrowser> browser = it->second.browser;
+
+    // Chromium's per-tab user agent override, as DevTools' "Network
+    // conditions" uses: it covers request headers and navigator.userAgent, and
+    // lasts across navigations in this tab. An empty agent removes it.
+    CefRefPtr<CefDictionaryValue> params = CefDictionaryValue::Create();
+    params->SetString("userAgent", desktop ? webview_cef::kDesktopUserAgent : "");
+    browser->GetHost()->ExecuteDevToolsMethod(0, "Emulation.setUserAgentOverride", params);
+
+    // Load the URL the page was first requested with, as Chrome does, so a
+    // site that redirected to its mobile address (m.example.com) can choose
+    // again with the new agent.
+    CefRefPtr<CefNavigationEntry> entry = browser->GetHost()->GetVisibleNavigationEntry();
+    const CefString url = entry ? entry->GetOriginalURL() : CefString();
+    if (url.empty()) {
+        browser->Reload();
+    } else {
+        browser->GetMainFrame()->LoadURL(url);
     }
 }
 

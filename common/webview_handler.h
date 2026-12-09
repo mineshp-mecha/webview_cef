@@ -282,6 +282,10 @@ public:
     void goForward(int browserId);
     void goBack(int browserId);
     void reload(int browserId);
+    // "Desktop site" for one tab: sends a desktop Chrome user agent instead of
+    // the default mobile one, then loads the page again. Off returns the tab
+    // to the default.
+    void setDesktopMode(int browserId, bool desktop);
     // Runs a quick menu action for the touch selection: see QuickMenuAction.
     void quickMenuAction(int browserId, int action);
     void openDevTools(int browserId);
