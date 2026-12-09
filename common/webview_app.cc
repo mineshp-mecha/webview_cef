@@ -3,6 +3,7 @@
 // can be found in the LICENSE file.
 
 #include "webview_app.h"
+#include "webview_user_agent.h"
 
 #include <cctype>
 #include <cstdlib>
@@ -167,9 +168,9 @@ void WebviewApp::OnBeforeCommandLineProcessing(const CefString &process_type, Ce
 
 
 
-        // User Agent
-        // command_line->AppendSwitchWithValue("user-agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.43 Mobile Safari/537.36");
-        command_line->AppendSwitchWithValue("user-agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.7977.83 Mobile Safari/537.36");
+        // User Agent: see webview_user_agent.h. A tab's "desktop site" mode
+        // overrides it (WebviewHandler::setDesktopMode).
+        command_line->AppendSwitchWithValue("user-agent", webview_cef::kMobileUserAgent);
 
         // Security
         // Note: This switch will stops the captcha and other security checks from working, so we will not use it for now
